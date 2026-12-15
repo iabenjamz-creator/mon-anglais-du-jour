@@ -357,3 +357,85 @@ main { overflow-x: clip; }
 .tip { padding: 14px 16px; border-radius: 14px; background: var(--gold-soft); border-left: 4px solid var(--gold); font-size: 15.5px; line-height: 1.55; }
 .tip .lbl { font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--stamp); margin-bottom: 4px; }
 .tip b { color: var(--stamp); }
+
+/* ============ Couleurs vives (v2.3) ============ */
+/* Fond : un grand dégradé aux couleurs de l'escale en haut de l'écran. */
+body { background: linear-gradient(180deg, hsl(var(--hue) 82% 50%) 0px, hsl(calc(var(--hue) + 35) 85% 66%) 260px, hsl(var(--hue) 70% 90%) 560px, var(--bg) 900px) no-repeat, var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body { background: linear-gradient(180deg, hsl(var(--hue) 65% 28%) 0px, hsl(calc(var(--hue) + 35) 55% 22%) 300px, var(--bg) 700px) no-repeat, var(--bg); } }
+:root[data-theme="dark"] body { background: linear-gradient(180deg, hsl(var(--hue) 65% 28%) 0px, hsl(calc(var(--hue) + 35) 55% 22%) 300px, var(--bg) 700px) no-repeat, var(--bg); }
+body::before { background: hsl(var(--hue) 80% 38%); }
+
+/* En-tête en couleur */
+.top { background: var(--grad); border-bottom: 0; box-shadow: 0 4px 18px -8px hsl(var(--hue) 70% 25% / .6); }
+.top .brand { color: #fff; }
+.streak, .streak.off { background: rgba(255,255,255,.22); color: #fff; padding: 4px 10px; border-radius: 999px; }
+.streak.off { opacity: .85; }
+.lvl { background: rgba(255,255,255,.95); }
+
+/* Barre du bas : onglet actif dans une pastille colorée */
+.nav button svg { padding: 3px 10px; width: 46px; height: 30px; border-radius: 999px; box-sizing: border-box; transition: background-color .2s; }
+.nav button[aria-selected="true"] svg { background: var(--accent-soft); }
+
+/* Cartes : un vrai bandeau de couleur en haut */
+.card { border-top: 6px solid var(--accent); }
+.card .eyebrow { color: var(--accent); font-weight: 600; }
+
+/* Ticket du jour teinté */
+.ticket-top { background: linear-gradient(180deg, var(--accent-soft), var(--surface)); }
+
+/* Écran d'accueil et compte à rebours : tout en couleur */
+.welcome { background: var(--grad); color: #fff; border-top: 0; }
+.welcome h2, .welcome .lead, .welcome .note, .welcome .eyebrow { color: #fff; }
+.welcome .lead { opacity: .95; }
+.welcome .mission { background: rgba(255,255,255,.18); }
+.welcome .btn { background: rgba(255,255,255,.95); color: hsl(var(--hue) 70% 30%); }
+.welcome .btn.primary { background: #fff; color: hsl(var(--hue) 75% 32%); box-shadow: 0 8px 20px -8px rgba(0,0,0,.4); font-size: 17px; padding: 14px 24px; }
+
+/* Chaque phrase a sa couleur */
+.phrases > li:nth-child(5n+1) { --ph: var(--hue); }
+.phrases > li:nth-child(5n+2) { --ph: calc(var(--hue) + 55); }
+.phrases > li:nth-child(5n+3) { --ph: calc(var(--hue) + 115); }
+.phrases > li:nth-child(5n+4) { --ph: calc(var(--hue) + 175); }
+.phrases > li:nth-child(5n+5) { --ph: calc(var(--hue) + 235); }
+.phrases > li.phrase { background: hsl(var(--ph) 85% 94%); border-left: 6px solid hsl(var(--ph) 75% 46%); }
+.phrases > li.phrase .play { background: linear-gradient(135deg, hsl(var(--ph) 80% 42%), hsl(calc(var(--ph) + 35) 85% 52%)); }
+.phrases > li.phrase.done { background: var(--ok-soft); border-left-color: var(--ok); }
+.phrases > li.phrase.now { box-shadow: 0 0 0 3px hsl(var(--ph) 75% 46%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .phrases > li.phrase:not(.done) { background: hsl(var(--ph) 35% 19%); border-left-color: hsl(var(--ph) 70% 58%); } }
+:root[data-theme="dark"] .phrases > li.phrase:not(.done) { background: hsl(var(--ph) 35% 19%); border-left-color: hsl(var(--ph) 70% 58%); }
+
+/* Réponses du quiz colorées */
+.opts > .opt:nth-child(1) { --oh: calc(var(--hue) + 0); }
+.opts > .opt:nth-child(2) { --oh: calc(var(--hue) + 70); }
+.opts > .opt:nth-child(3) { --oh: calc(var(--hue) + 140); }
+.opts > .opt:nth-child(4) { --oh: calc(var(--hue) + 210); }
+.opt:not(.right):not(.wrong) { background: hsl(var(--oh) 85% 94%); border-left: 6px solid hsl(var(--oh) 75% 48%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .opt:not(.right):not(.wrong) { background: hsl(var(--oh) 35% 19%); } }
+:root[data-theme="dark"] .opt:not(.right):not(.wrong) { background: hsl(var(--oh) 35% 19%); }
+.chipw { border-color: hsl(var(--hue) 60% 70%); color: hsl(var(--hue) 70% 30%); background: #fff; }
+
+/* Révision et « à toi » */
+.rev { background: var(--accent-soft); }
+.rev.open { background: hsl(calc(var(--hue) + 35) 85% 92%); }
+
+/* Étapes : chaque étape a sa teinte, même inactive */
+.stepper button { background: hsl(calc(var(--hue) + var(--sh, 0)) 70% 93%); color: hsl(calc(var(--hue) + var(--sh, 0)) 50% 35%); }
+.stepper button.ok { background: var(--ok-soft); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stepper button:not(.cur):not(.ok) { background: hsl(calc(var(--hue) + var(--sh, 0)) 30% 18%); color: hsl(calc(var(--hue) + var(--sh, 0)) 50% 72%); } }
+:root[data-theme="dark"] .stepper button:not(.cur):not(.ok) { background: hsl(calc(var(--hue) + var(--sh, 0)) 30% 18%); color: hsl(calc(var(--hue) + var(--sh, 0)) 50% 72%); }
+
+/* Chiffres et badges multicolores */
+.stats > .stat:nth-child(1) { --sth: calc(var(--hue) + 0); }
+.stats > .stat:nth-child(2) { --sth: calc(var(--hue) + 80); }
+.stats > .stat:nth-child(3) { --sth: calc(var(--hue) + 160); }
+.stat:not(.gold) { background: hsl(var(--sth) 85% 93%); }
+.stat:not(.gold) .v { color: hsl(var(--sth) 75% 35%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stat:not(.gold) { background: hsl(var(--sth) 35% 19%); } :root:not([data-theme="light"]) .stat:not(.gold) .v { color: hsl(var(--sth) 75% 70%); } }
+:root[data-theme="dark"] .stat:not(.gold) { background: hsl(var(--sth) 35% 19%); }
+:root[data-theme="dark"] .stat:not(.gold) .v { color: hsl(var(--sth) 75% 70%); }
+.badges > .badge:not(.locked):nth-child(4n+1) { background: #FFE9B8; }
+.badges > .badge:not(.locked):nth-child(4n+2) { background: #FFD6E0; }
+.badges > .badge:not(.locked):nth-child(4n+3) { background: #D3F2E3; }
+.badges > .badge:not(.locked):nth-child(4n+4) { background: #DCE4FF; }
+.badge:not(.locked) .t { color: #1B2433; }
+.heat i.on { background: var(--grad); }

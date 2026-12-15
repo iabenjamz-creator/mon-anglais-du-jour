@@ -12,7 +12,7 @@
 "use strict";
 
 /* ---------- Réglages généraux ---------- */
-const APP_VERSION = "2.2.0";
+const APP_VERSION = "2.3.0";
 const LS_KEY = "mad2";
 const LS_SESSION = "mad2-session";
 const SRS_INTERVALS = [0, 1, 3, 7, 14, 30];
@@ -343,7 +343,7 @@ function updateHeader(bump) {
   $("#streak-n").textContent = st;
   $("#streak").classList.toggle("off", st === 0);
 }
-function setHue(w) { document.documentElement.style.setProperty("--hue", hueOf(w)); }
+function setHue(w) { const h = hueOf(w); document.documentElement.style.setProperty("--hue", h); document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", `hsl(${h} 80% 38%)`)); }
 
 /* ---------- La séance du jour ---------- */
 let session = null;
