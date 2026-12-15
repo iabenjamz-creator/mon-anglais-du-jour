@@ -10,10 +10,18 @@ Chaque jour, une leçon de 10 minutes en quatre étapes, sans rien à écrire :
 
 1. **Écouter et répéter** : 5 nouvelles phrases, lues par la voix du téléphone, avec la traduction et une prononciation « à la française » (`coud you ri-PÎT, plîz`). Le bouton « Tout écouter » lit chaque phrase deux fois avec une pause pour la répéter.
 2. **Réviser** : les phrases des jours précédents reviennent au bon moment (révision espacée : une phrase que tu connais s'éloigne, une phrase qui hésite revient dès le lendemain).
-3. **Quiz** : trois questions « comment dit-on… ? » et deux questions d'écoute, où tu entends une phrase et choisis ce qu'elle veut dire.
+3. **Jouer** : six questions en trois jeux : « comment dit-on… ? », écouter une phrase et choisir ce qu'elle veut dire, et remettre les mots d'une phrase dans l'ordre.
 4. **La règle du jour** : un point de grammaire en trois lignes, trois exemples à répéter, deux phrases à dire avant de vérifier.
 
-Ensuite : le bilan de la journée, un minuteur de 10 minutes pour un podcast, et la leçon suivante le lendemain.
+Ensuite : le bilan de la journée, une mission à placer dans ta journée, un minuteur de 10 minutes pour un podcast, et la leçon suivante le lendemain.
+
+## Le côté jeu
+
+- **Une escale par semaine** : Londres, Édimbourg, Dublin, New York, l'île Maurice… Chaque escale a sa couleur, et la terminer ajoute un tampon dans ton passeport.
+- **XP et niveaux** : chaque phrase répétée, chaque révision et chaque bonne réponse rapporte de l'XP. On passe de « Touriste débutant » à « Légende du voyage ».
+- **Trois jeux** à l'étape 3 : dire (choisir la bonne phrase), comprendre (écouter et choisir le sens), construire (remettre les mots dans l'ordre). Les bonnes réponses d'affilée font monter un combo.
+- **23 badges** à débloquer : séries de jours, quiz parfaits, combos, podcasts, lève-tôt…
+- Confettis et petits sons (désactivables dans l'onglet Bilan).
 
 Les autres onglets :
 - **Mes phrases** : tout ce que tu as appris, par thème ou par jour, avec recherche et audio. Utile en voyage.

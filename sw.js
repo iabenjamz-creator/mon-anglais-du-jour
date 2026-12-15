@@ -4,7 +4,7 @@
    - Les polices Google : cache en arrière-plan.
    Le numéro de version change à chaque mise à jour de l'app. */
 
-const VERSION = "v2.0.0";
+const VERSION = "v2.1.0";
 const SHELL = `mad-shell-${VERSION}`;
 const DATA = "mad-data";
 const FONTS = "mad-fonts";
