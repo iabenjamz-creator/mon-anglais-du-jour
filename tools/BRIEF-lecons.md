@@ -42,6 +42,9 @@ Règles :
 - Chaque phrase anglaise doit être NOUVELLE : jamais déjà présente dans `data/lessons.json` (toutes leçons confondues, y compris les exemples de grammaire), jamais dans une autre leçon que tu écris. `python3 tools/validate.py data/lessons.json` refuse les doublons. Les répliques de l'interlocuteur (4e élément) peuvent réutiliser du vocabulaire connu.
 - `g` : la mini-leçon de grammaire du jour, imposée par le plan ci-dessous. `t` = titre, `x` = la règle en français en 1 à 3 phrases simples (balises `<b>` autorisées pour les mots anglais, rien d'autre), `ex` = 3 exemples [anglais, français, prononciation] qui illustrent la règle, `say` = 2 phrases [anglais, français, prononciation] que Ben doit dire à voix haute avant de voir la réponse (simples, sur le même moule). Les exemples de `ex` et `say` sont aussi nouveaux (pas dans les 5 phrases, pas déjà dans lessons.json).
 
+## Le 7e jour de chaque semaine = jour de révision
+L'app transforme automatiquement le 7e jour (jours 7, 14, 21…) en révision : grande révision des phrases de la semaine, quiz sur toute la semaine et rappel des règles des 6 jours précédents. Les 5 phrases de ce jour-là doivent donc rester simples et reprendre les structures de la semaine dans une scène nouvelle, et sa grammaire doit être un récapitulatif court.
+
 ## L'astuce du jour (champ `tip`, obligatoire)
 Chaque leçon a aussi une astuce qui complète la leçon sans répéter la grammaire :
 ```json

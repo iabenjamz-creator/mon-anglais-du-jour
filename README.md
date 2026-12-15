@@ -13,6 +13,8 @@ Chaque jour, une leçon de 10 minutes en quatre étapes, sans rien à écrire :
 3. **Jouer** : six questions en trois jeux : « comment dit-on… ? », écouter une phrase et choisir ce qu'elle veut dire, et remettre les mots d'une phrase dans l'ordre.
 4. **La leçon** : un point de grammaire en trois lignes, trois exemples à répéter, deux phrases à dire avant de vérifier, puis **l'astuce du jour** (prononciation, faux amis, culture, techniques pour retenir, formules passe-partout), avec un exemple à écouter.
 
+Le 7e jour de chaque semaine est un **jour de révision** : les phrases de la semaine reviennent (les plus fragiles d'abord), le quiz porte sur toute la semaine, et l'étape Leçon rappelle les règles de grammaire des 6 jours précédents.
+
 Ensuite : le bilan de la journée, une mission à placer dans ta journée, un minuteur de 10 minutes pour un podcast, et la leçon suivante le lendemain.
 
 ## Le côté jeu

@@ -12,7 +12,7 @@
 "use strict";
 
 /* ---------- Réglages généraux ---------- */
-const APP_VERSION = "2.3.0";
+const APP_VERSION = "2.4.0";
 const LS_KEY = "mad2";
 const LS_SESSION = "mad2-session";
 const SRS_INTERVALS = [0, 1, 3, 7, 14, 30];
@@ -36,7 +36,7 @@ const hueOf = w => HUES[(w - 1) % HUES.length];
 const LEVELS = ["Touriste débutant", "Touriste curieux", "Voyageur", "Routard", "Globe-trotter", "Baroudeur", "Explorateur",
   "Aventurier", "Navigateur", "Ambassadeur", "Citoyen du monde", "Polyglotte en herbe", "Grand voyageur", "Presque bilingue",
   "Bilingue de voyage", "Maître des escales", "Légende du voyage"];
-const XP = { repeat: 5, revGood: 4, revAgain: 2, quiz: 10, comboStep: 5, build: 15, gsay: 5, day: 50, podcast: 20 };
+const XP = { weekReview: 30, repeat: 5, revGood: 4, revAgain: 2, quiz: 10, comboStep: 5, build: 15, gsay: 5, day: 50, podcast: 20 };
 const PODCASTS = [
   { n: "L'anglais pas à pas (MosaLingua)", d: "5 à 8 min, astuces en français", u: "https://www.mosalingua.com/podcast-anglais-pas-a-pas/" },
   { n: "Destination : anglais ! (Babbel)", d: "15-20 min, pour les francophones qui démarrent, sur Spotify ou Apple Podcasts" }
@@ -355,6 +355,7 @@ let welcomeDay = 0;
 function newSession(day, lesson, finished) {
   return { day, lesson, sig: signature(), finished, step: finished ? 5 : 1, repeated: {}, revShown: {}, revAns: {}, qi: 0, qAns: {}, qScore: 0, gsay: {}, build: {}, combo: 0, maxCombo: 0, xp: 0, awarded: {}, news: [], review: [], quiz: [], mission: null };
 }
+const isWeekEnd = d => d % 7 === 0;
 function buildSession() {
   const day = S.day;
   const lesson = lessonFor(day);
@@ -363,14 +364,24 @@ function buildSession() {
   session = newSession(day, lesson, doneToday);
   if (!lesson) return session;
   session.news = phrasesOfDay(day);
-  const { pool, due } = dueList(day);
-  let review = due.slice(0, 5);
-  if (review.length < 4 && pool.length) {
-    const rest = shuffle(pool.filter(p => !review.includes(p)), r);
-    while (review.length < Math.min(4, pool.length) && rest.length) review.push(rest.shift());
+  session.weekEnd = isWeekEnd(day);
+  if (session.weekEnd) {
+    // Fin de semaine : grande révision des phrases de la semaine (les plus fragiles d'abord), quiz sur toute la semaine.
+    const week = ALL.filter(p => p.day > day - 7 && p.day < day);
+    const box = k => (S.srs[k] || { b: 2 }).b;
+    const weakFirst = shuffle(week, r).sort((a, b) => box(a.key) - box(b.key));
+    session.review = shuffle(weakFirst.slice(0, 8), r);
+    session.quiz = buildQuiz(shuffle(week.concat(session.news), r), session.review, day, r, true);
+  } else {
+    const { pool, due } = dueList(day);
+    let review = due.slice(0, 5);
+    if (review.length < 4 && pool.length) {
+      const rest = shuffle(pool.filter(p => !review.includes(p)), r);
+      while (review.length < Math.min(4, pool.length) && rest.length) review.push(rest.shift());
+    }
+    session.review = shuffle(review, r);
+    session.quiz = buildQuiz(session.news, session.review, day, r);
   }
-  session.review = shuffle(review, r);
-  session.quiz = buildQuiz(session.news, session.review, day, r);
   session.mission = pick(session.news, r);
   restoreSession();
   return session;
@@ -392,7 +403,7 @@ function restoreSession() {
 
 /* Quiz : 2 « comment dit-on », 2 « écoute », 2 « remets dans l'ordre ». */
 const tokens = en => en.replace(/[.!?]+$/, "").split(/\s+/).filter(Boolean);
-function buildQuiz(news, review, day, r) {
+function buildQuiz(news, review, day, r, weekMode) {
   const qs = [];
   const sayQ = p => {
     const others = shuffle(ALL.filter(o => o.key !== p.key && o.en !== p.en && o.day <= day), r);
@@ -417,7 +428,7 @@ function buildQuiz(news, review, day, r) {
 
   const s1 = take(n); if (s1) qs.push(sayQ(s1));
   const s2 = take(rv) || take(n); if (s2) qs.push(sayQ(s2));
-  const todayQ = QLINES.filter(q => q.day === day);
+  const todayQ = QLINES.filter(q => weekMode ? (q.day > day - 7 && q.day <= day) : q.day === day);
   if (todayQ.length) qs.push(listenQ(pick(todayQ, r), null)); else { const p = take(n); if (p) qs.push(listenQ(p, p.key)); }
   const pr = take(rv); if (pr) qs.push(listenQ(pr, pr.key)); else { const learnedQ = QLINES.filter(q => q.day < day); if (learnedQ.length) qs.push(listenQ(pick(learnedQ, r), null)); }
   const b1 = take(buildable(n)); if (b1) qs.push(buildQ(b1));
@@ -465,7 +476,7 @@ function renderToday() {
     <div class="ticket-top">
       <div class="stamp"><div class="lbl">Jour</div><div class="num">${pad(showDay)}</div></div>
       <div class="ticket-info">
-        <div class="eyebrow">${d ? esc(themeOf(d)) + " · jour " + dayInWeek + "/7 de l'escale" : "Leçon en préparation"}</div>
+        <div class="eyebrow">${d ? (isWeekEnd(showDay) ? "🔁 Jour de révision · 7/7 de l'escale" : esc(themeOf(d)) + " · jour " + dayInWeek + "/7 de l'escale") : "Leçon en préparation"}</div>
         <h1>${d ? esc(d.t) : "La suite arrive"}</h1>
         <div class="date">${esc(dateStr)} · 5 à 10 min</div>
       </div>
@@ -563,8 +574,9 @@ function renderReview() {
   </section>`;
   const answered = s.review.every((p, i) => s.revAns[i]);
   return `<section class="card c-accent">
-    <div class="eyebrow">Étape 2 · Révision · +${XP.revGood} XP par phrase sue</div>
-    <div class="rowhead"><h2>Tu t'en souviens ?</h2>${speedToggle()}</div>
+    <div class="eyebrow">Étape 2 · ${s.weekEnd ? "Révision de la semaine" : "Révision"} · +${XP.revGood} XP par phrase sue</div>
+    <div class="rowhead"><h2>${s.weekEnd ? "La semaine en " + s.review.length + " phrases" : "Tu t'en souviens ?"}</h2>${speedToggle()}</div>
+    ${s.weekEnd ? `<div class="tip"><div class="lbl">Fin d'escale</div>Avant le tampon, on repasse les phrases de la semaine, en commençant par celles qui hésitent. Révision terminée = +${XP.weekReview} XP bonus.</div>` : ""}
     <p class="lead">Dis la phrase en anglais à voix haute, puis vérifie. « À revoir » la fera revenir dès demain, « Je savais » l'éloigne.</p>
     ${s.review.map((p, i) => {
       const a = s.revAns[i]; const box = srsGet(p.key).b;
@@ -612,7 +624,7 @@ function renderQuiz() {
   }
   const cheer = ans ? (ans.ok ? pick(CHEERS_OK) : pick(CHEERS_KO)) : "";
   return `<section class="card c-accent">
-    <div class="eyebrow">Étape 3 · Jeux · +${XP.quiz} XP par bonne réponse</div>
+    <div class="eyebrow">Étape 3 · ${s.weekEnd ? "Grand quiz de la semaine" : "Jeux"} · +${XP.quiz} XP par bonne réponse</div>
     <div class="qhead"><span class="qcount">${s.qi + 1} / ${s.quiz.length} · ${label}</span>${s.combo >= 2 ? `<span class="combo hot">🔥 Combo x${s.combo}</span>` : ""}${qDots()}</div>
     ${body}
     ${ans ? `<div class="feedback ${ans.ok ? "ok" : "ko"}">${playBtn(q.en, "sm")}<div class="txt"><div class="en">${esc(q.en)}</div><div>${esc(cheer)} ${ans.ok ? "" : "La bonne réponse : " + esc(q.kind === "listen" ? q.fr : q.en)}</div></div></div>
@@ -620,6 +632,14 @@ function renderQuiz() {
   </section>`;
 }
 
+/* Fin de semaine : rappel des règles de grammaire des 6 jours précédents, avec un exemple à écouter. */
+function weekRecapHtml(day) {
+  const items = [];
+  for (let d = day - 6; d < day; d++) { const l = lessonFor(d); if (l && l.g) items.push({ d, g: l.g }); }
+  if (!items.length) return "";
+  return `<div class="tip"><div class="lbl">🔁 Les règles de la semaine</div>
+    <ul class="phrases" style="margin-top:8px">${items.map(it => `<li class="phrase" style="grid-template-columns:34px minmax(0,1fr)">${it.g.ex && it.g.ex[0] ? playBtn(it.g.ex[0][0], "sm") : ""}<div><div class="en" style="font-size:16px">${esc(it.g.t)}</div>${it.g.ex && it.g.ex[0] ? `<div class="fr">${esc(it.g.ex[0][0])} · ${esc(it.g.ex[0][1])}</div>` : ""}</div></li>`).join("")}</ul></div>`;
+}
 function tipHtml(l) {
   const t = l && l.tip; if (!t) return "";
   if (typeof t === "string") return `<div class="tip"><div class="lbl">L'astuce du jour</div>${esc(t)}</div>`;
@@ -639,6 +659,7 @@ function renderGrammar() {
     <h3>À toi : dis-le en anglais, puis vérifie</h3>
     ${(g.say || []).map((e, i) => `<div class="rev${s.gsay[i] ? " good" : ""}"><div class="q">${esc(e[1])}</div>
       ${s.gsay[i] ? `<div class="ans">${playBtn(e[0])}<div><div class="en">${esc(e[0])}</div><div class="pron">[${esc(e[2] || "")}]</div></div></div>` : `<div class="actions"><button class="btn" data-gsay="${i}">Voir la réponse</button></div>`}</div>`).join("")}
+    ${s.weekEnd ? weekRecapHtml(s.day) : ""}
     ${tipHtml(s.lesson)}
     <div class="actions"><button class="btn primary" data-finish ${allSaid ? "" : "disabled"}>Terminer la journée 🎉</button><button class="btn ghost" data-step="3">Retour</button></div>
   </section>`;
@@ -789,6 +810,7 @@ function completeDay() {
   if (s.quiz.length && s.qScore === s.quiz.length) S.stats.perfect = (S.stats.perfect || 0) + 1;
   S.stats.maxCombo = Math.max(S.stats.maxCombo || 0, s.maxCombo || 0);
   gain(XP.day, "day");
+  if (s.weekEnd) gain(XP.weekReview, "week");
   S.done[t] = { day: s.day, quiz: s.qScore, qn: s.quiz.length, xp: (prev && prev.xp || 0) + s.xp, podcast: !!(prev && prev.podcast) };
   s.news.forEach(p => srsLearn(p.key));
   if (!S.started) S.started = t;
