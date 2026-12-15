@@ -42,6 +42,13 @@ Règles :
 - Chaque phrase anglaise doit être NOUVELLE : jamais déjà présente dans `data/lessons.json` (toutes leçons confondues, y compris les exemples de grammaire), jamais dans une autre leçon que tu écris. `python3 tools/validate.py data/lessons.json` refuse les doublons. Les répliques de l'interlocuteur (4e élément) peuvent réutiliser du vocabulaire connu.
 - `g` : la mini-leçon de grammaire du jour, imposée par le plan ci-dessous. `t` = titre, `x` = la règle en français en 1 à 3 phrases simples (balises `<b>` autorisées pour les mots anglais, rien d'autre), `ex` = 3 exemples [anglais, français, prononciation] qui illustrent la règle, `say` = 2 phrases [anglais, français, prononciation] que Ben doit dire à voix haute avant de voir la réponse (simples, sur le même moule). Les exemples de `ex` et `say` sont aussi nouveaux (pas dans les 5 phrases, pas déjà dans lessons.json).
 
+## L'astuce du jour (champ `tip`, obligatoire)
+Chaque leçon a aussi une astuce qui complète la leçon sans répéter la grammaire :
+```json
+"tip": {"cat": "Prononciation", "x": "Texte en français, 1 à 3 phrases, tutoiement, mots anglais en <b>gras</b>.", "ex": ["phrase anglaise courte", "traduction", "prononciation à la française"]}
+```
+Catégories en rotation : Prononciation (sons difficiles, accent tonique, formes faibles, intonation), Faux ami, Culture (usages des pays anglophones, britannique vs américain), Mémoire (techniques pour retenir et progresser vite), Raccourci (formule passe-partout). `ex` est lu à voix haute.
+
 ## La prononciation « à la française » (champ 3)
 C'est une transcription pour un Français qui lit à voix haute, pas de l'API. La syllabe accentuée en MAJUSCULES, les autres en minuscules, syllabes séparées par des tirets dans un mot, mots séparés par des espaces, virgules conservées. Conventions :
 - « th » sourd (thank, three) → **th** écrit tel quel : `thènk`, `thrî`. « th » sonore (the, this, that, there) → **z** : `zeu`, `ziss`, `zèt`, `zèr`.

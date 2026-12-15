@@ -43,6 +43,15 @@ def main(path):
                 errors.append(f"jour {d} phrase {i} : prononciation sans syllabe accentuée en majuscules : {ph[2]}")
         if p and with_q < (3 if int(d) > 28 else 1):
             errors.append(f"jour {d} : seulement {with_q} phrase(s) avec la réplique de l'interlocuteur")
+        tip = l.get("tip")
+        if isinstance(tip, dict):
+            if not tip.get("x"):
+                errors.append(f"jour {d} astuce : texte 'x' manquant")
+            ex = tip.get("ex")
+            if ex is not None and (not isinstance(ex, list) or len(ex) != 3):
+                errors.append(f"jour {d} astuce : 'ex' doit être [en, fr, pron]")
+        elif tip is not None and not isinstance(tip, str):
+            errors.append(f"jour {d} astuce : format inconnu")
         g = l.get("g")
         if g is not None:
             for k in ("t", "x", "ex", "say"):

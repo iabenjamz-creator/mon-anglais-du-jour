@@ -12,7 +12,7 @@
 "use strict";
 
 /* ---------- Réglages généraux ---------- */
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.2.0";
 const LS_KEY = "mad2";
 const LS_SESSION = "mad2-session";
 const SRS_INTERVALS = [0, 1, 3, 7, 14, 30];
@@ -213,7 +213,7 @@ async function loadLessons() {
 
 /* ---------- Progression ---------- */
 let S = freshState();
-function freshState() { return { v: 2, day: 0, started: null, done: {}, srs: {}, xp: 0, badges: {}, stats: { perfect: 0, maxCombo: 0 }, settings: { voice: "", slow: false, sound: true } }; }
+function freshState() { return { v: 2, resetId: "", day: 0, started: null, done: {}, srs: {}, xp: 0, badges: {}, stats: { perfect: 0, maxCombo: 0 }, settings: { voice: "", slow: false, sound: true } }; }
 function loadState() {
   try {
     const s = localStorage.getItem(LS_KEY);
@@ -364,7 +364,7 @@ function buildSession() {
   if (!lesson) return session;
   session.news = phrasesOfDay(day);
   const { pool, due } = dueList(day);
-  let review = due.slice(0, 6);
+  let review = due.slice(0, 5);
   if (review.length < 4 && pool.length) {
     const rest = shuffle(pool.filter(p => !review.includes(p)), r);
     while (review.length < Math.min(4, pool.length) && rest.length) review.push(rest.shift());
@@ -467,7 +467,7 @@ function renderToday() {
       <div class="ticket-info">
         <div class="eyebrow">${d ? esc(themeOf(d)) + " · jour " + dayInWeek + "/7 de l'escale" : "Leçon en préparation"}</div>
         <h1>${d ? esc(d.t) : "La suite arrive"}</h1>
-        <div class="date">${esc(dateStr)} · 10 min</div>
+        <div class="date">${esc(dateStr)} · 5 à 10 min</div>
       </div>
     </div>
     <div class="ticket-cut"></div>
@@ -491,28 +491,43 @@ function renderToday() {
   updatePlayAllButtons();
 }
 
+/* Avant la date de départ : un compte à rebours et un avant-goût à écouter. */
+function daysUntilStart() {
+  if (!META.startDate) return 0;
+  return Math.round((new Date(META.startDate + "T12:00:00") - new Date(todayKey() + "T12:00:00")) / 86400000);
+}
 function renderWelcome() {
-  const start = Math.min(Math.max(1, welcomeDay || META.startDay || 1), Math.max(1, maxDay()));
-  const l = lessonFor(start);
-  setHue(weekOf(start));
-  const [city, flag] = destOf(weekOf(start));
+  const wait = daysUntilStart();
+  setHue(1);
+  const [city, flag] = destOf(1);
+  const intro = `<p class="lead">Chaque jour, 5 à 10 minutes, tout à l'oral : 5 phrases à écouter et répéter, une révision, 3 petits jeux, une règle de grammaire et l'astuce du jour. Rien à écrire. Chaque semaine, une escale dans un pays anglophone et un tampon dans ton passeport.</p>`;
+  if (wait > 0) {
+    const l = lessonFor(1);
+    const dateTxt = new Date(META.startDate + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    return `<section class="card welcome c-accent">
+      <div class="big-ico" style="font-size:56px">${flag}</div>
+      <div class="eyebrow">Départ ${esc(dateTxt)}</div>
+      <h2>Encore ${wait} ${plural(wait, "jour", "jours")} avant le décollage</h2>
+      ${intro}
+      <div class="mission"><div class="lbl">Avant-goût · jour 1 · ${esc(city)}</div><div>Les 5 phrases joker que tu apprendras en premier :</div>
+        ${l ? l.p.map(p => `<div class="en" style="font-size:17px">${esc(p[0])}</div>`).join("") : ""}</div>
+      <div class="actions" style="justify-content:center"><button class="btn" data-playall="teaser">${SVG_PLAY} Écouter l'avant-goût</button></div>
+      <p class="note">Le ${esc(dateTxt)}, ouvre l'app : la première leçon t'attendra ici.</p>
+    </section>`;
+  }
   return `<section class="card welcome c-accent">
     <div class="big-ico" style="font-size:56px">${flag}</div>
     <div class="eyebrow">Bienvenue à bord</div>
-    <h2>10 minutes par jour, tout à l'oral</h2>
-    <p class="lead">Chaque semaine, une escale dans un pays anglophone. Chaque jour : 5 phrases à écouter et répéter, une révision, un quiz en 3 jeux et une règle de grammaire. Gagne de l'XP, monte de niveau, remplis ton passeport.</p>
-    <div class="field"><label>On commence au jour</label>
-      <div class="counter" style="justify-content:center"><button data-welcome="-1" aria-label="Jour précédent">−</button><span class="v">${start}</span><button data-welcome="1" aria-label="Jour suivant">+</button></div>
-      <div class="note">${l ? esc(l.t) + " · escale " + weekOf(start) + " : " + esc(city) : ""}</div>
-    </div>
-    <div class="actions" style="justify-content:center"><button class="btn primary" data-start="${start}">C'est parti ✈️</button></div>
-    <p class="note">Tu as déjà un code de sauvegarde ? Tu pourras le coller dans l'onglet Bilan.</p>
+    <h2>C'est le grand départ !</h2>
+    ${intro}
+    <div class="actions" style="justify-content:center"><button class="btn primary" data-start="1">Commencer le jour 1 ✈️</button></div>
+    <p class="note">Première escale : ${esc(city)} ${flag}</p>
   </section>`;
 }
 
 function renderStepper() {
   const s = session;
-  const steps = [["1", "Écouter"], ["2", "Réviser"], ["3", "Jouer"], ["4", "Grammaire"]];
+  const steps = [["1", "Écouter"], ["2", "Réviser"], ["3", "Jouer"], ["4", "Leçon"]];
   return `<nav class="stepper" aria-label="Étapes">${steps.map(([n, l], i) => {
     const st = i + 1; const cls = st === s.step ? "cur" : (st < s.step ? "ok" : "");
     return `<button class="${cls}" data-step="${st}" ${st > s.step ? "disabled" : ""}><span class="n">${st < s.step ? "✓" : n}</span>${l}</button>`; }).join("")}</nav>`;
@@ -605,12 +620,18 @@ function renderQuiz() {
   </section>`;
 }
 
+function tipHtml(l) {
+  const t = l && l.tip; if (!t) return "";
+  if (typeof t === "string") return `<div class="tip"><div class="lbl">L'astuce du jour</div>${esc(t)}</div>`;
+  return `<div class="tip"><div class="lbl">L'astuce du jour · ${esc(t.cat || "Astuce")}</div>${ruleHtml(t.x || "")}
+    ${t.ex ? `<div class="ans" style="display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;margin-top:10px">${playBtn(t.ex[0], "sm")}<div><div class="en" style="font-size:17px">${esc(t.ex[0])}</div><div class="fr">${esc(t.ex[1] || "")}</div>${t.ex[2] ? `<div class="pron">[${esc(t.ex[2])}]</div>` : ""}</div></div>` : ""}</div>`;
+}
 function renderGrammar() {
   const s = session, g = s.lesson.g;
   if (!g) return `<section class="card c-accent"><div class="eyebrow">Étape 4</div><h2>Pas de grammaire aujourd'hui</h2><div class="actions"><button class="btn primary" data-finish>Terminer la journée</button></div></section>`;
   const allSaid = (g.say || []).every((_, i) => s.gsay[i]);
   return `<section class="card c-accent">
-    <div class="eyebrow">Étape 4 · Grammaire · dernière ligne droite</div>
+    <div class="eyebrow">Étape 4 · La leçon · dernière ligne droite</div>
     <div class="rowhead"><h2>La règle du jour</h2>${speedToggle()}</div>
     <div class="rule"><div class="lbl">${esc(g.t)}</div>${ruleHtml(g.x)}</div>
     <div class="rowhead"><h3>Écoute et répète</h3><button class="btn" data-playall="gram" style="margin-left:auto">${SVG_PLAY} Tout écouter</button></div>
@@ -618,6 +639,7 @@ function renderGrammar() {
     <h3>À toi : dis-le en anglais, puis vérifie</h3>
     ${(g.say || []).map((e, i) => `<div class="rev${s.gsay[i] ? " good" : ""}"><div class="q">${esc(e[1])}</div>
       ${s.gsay[i] ? `<div class="ans">${playBtn(e[0])}<div><div class="en">${esc(e[0])}</div><div class="pron">[${esc(e[2] || "")}]</div></div></div>` : `<div class="actions"><button class="btn" data-gsay="${i}">Voir la réponse</button></div>`}</div>`).join("")}
+    ${tipHtml(s.lesson)}
     <div class="actions"><button class="btn primary" data-finish ${allSaid ? "" : "disabled"}>Terminer la journée 🎉</button><button class="btn ghost" data-step="3">Retour</button></div>
   </section>`;
 }
@@ -814,7 +836,7 @@ function toast(msg, action) {
   clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, action ? 15000 : 3500);
 }
 function exportCode() {
-  const data = { v: 2, day: S.day, started: S.started, done: S.done, srs: S.srs, xp: S.xp, badges: S.badges, stats: S.stats, settings: S.settings };
+  const data = { v: 2, resetId: S.resetId, day: S.day, started: S.started, done: S.done, srs: S.srs, xp: S.xp, badges: S.badges, stats: S.stats, settings: S.settings };
   return "MAD2." + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
 }
 function importCode(code) {
@@ -857,6 +879,7 @@ document.addEventListener("click", async e => {
     if (playing) { stopAll(); return; }
     const which = b.dataset.playall;
     if (which === "new") playAll(s.news.map((p, i) => ({ text: p.en, sel: "#new-" + i })));
+    else if (which === "teaser") { const l = lessonFor(1); if (l) playAll(l.p.map(p => ({ text: p[0], sel: null })), 1); }
     else if (which === "gram") playAll((s.lesson.g.ex || []).map((x, i) => ({ text: x[0], sel: "#gex-" + i })), 2);
     return;
   }
@@ -927,9 +950,12 @@ function registerSW() {
   loadState();
   const ok = await loadLessons();
   if (!ok) { $("#view-today").innerHTML = `<section class="card"><h2>Pas de connexion</h2><p class="lead">Les leçons n'ont pas pu être chargées. Connecte-toi une première fois, ensuite l'app marche aussi hors ligne.</p></section>`; return; }
+  // Remise à zéro demandée depuis le dépôt (meta.resetId) : on repart de rien, une seule fois.
+  if (META.resetId && S.resetId !== META.resetId) { S = freshState(); S.resetId = META.resetId; save(); try { localStorage.removeItem(LS_SESSION); } catch (e) {} }
+  // Avant la date de départ, pas de leçon.
+  if (daysUntilStart() > 0) S.day = 0;
   if (S.day > 0 && S.day > maxDay() + 1) S.day = maxDay() + 1;
   // Les journées faites avant la version ludique rapportent leur XP rétroactivement.
-  if (!S.xp && Object.keys(S.done).length) { S.xp = Object.keys(S.done).length * 150; save(); }
   render();
   const h = location.hash.replace("#", "");
   showTab(["today", "phrases", "bilan"].includes(h) ? h : "today");

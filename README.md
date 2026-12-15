@@ -1,6 +1,6 @@
 # Mon anglais du jour
 
-10 minutes d'anglais par jour, tout à l'oral. Une petite application web, installable sur le téléphone comme une vraie app, fabriquée avec Claude pour apprendre l'anglais de voyage sans prise de tête.
+5 à 10 minutes d'anglais par jour, tout à l'oral. Une petite application web, installable sur le téléphone comme une vraie app, fabriquée avec Claude pour apprendre l'anglais de voyage sans prise de tête.
 
 **L'app en ligne :** https://iabenjamz-creator.github.io/mon-anglais-du-jour/
 
@@ -11,7 +11,7 @@ Chaque jour, une leçon de 10 minutes en quatre étapes, sans rien à écrire :
 1. **Écouter et répéter** : 5 nouvelles phrases, lues par la voix du téléphone, avec la traduction et une prononciation « à la française » (`coud you ri-PÎT, plîz`). Le bouton « Tout écouter » lit chaque phrase deux fois avec une pause pour la répéter.
 2. **Réviser** : les phrases des jours précédents reviennent au bon moment (révision espacée : une phrase que tu connais s'éloigne, une phrase qui hésite revient dès le lendemain).
 3. **Jouer** : six questions en trois jeux : « comment dit-on… ? », écouter une phrase et choisir ce qu'elle veut dire, et remettre les mots d'une phrase dans l'ordre.
-4. **La règle du jour** : un point de grammaire en trois lignes, trois exemples à répéter, deux phrases à dire avant de vérifier.
+4. **La leçon** : un point de grammaire en trois lignes, trois exemples à répéter, deux phrases à dire avant de vérifier, puis **l'astuce du jour** (prononciation, faux amis, culture, techniques pour retenir, formules passe-partout), avec un exemple à écouter.
 
 Ensuite : le bilan de la journée, une mission à placer dans ta journée, un minuteur de 10 minutes pour un podcast, et la leçon suivante le lendemain.
 
