@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon anglais du jour</title>
+<meta name="description" content="10 minutes d'anglais par jour, tout à l'oral : écouter, répéter, réviser, comprendre.">
+<meta name="theme-color" content="#0C6E8E" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161F2A" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Anglais">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">Mon anglais du jour</div>
+    <div class="streak off" id="streak" title="Jours d'affilée">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2c.5 3.5-1 5.5-2.5 7C9.5 10.5 8 12 8 14.5 8 17.5 10 20 12.5 20c3 0 5.5-2.5 5.5-6 0-2-1-3.5-2-4.5 0 1.5-.5 2.5-1.5 3-.2-3-1.5-5.5-1-10.5z"/></svg>
+      <span id="streak-n">0</span> j
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap" id="view-today"></div>
+  <div class="wrap" id="view-phrases" hidden></div>
+  <div class="wrap" id="view-bilan" hidden></div>
+</main>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button role="tab" id="tab-today" aria-selected="true" data-tab="today">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Aujourd'hui
+    </button>
+    <button role="tab" id="tab-phrases" aria-selected="false" data-tab="phrases">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
+      Mes phrases
+    </button>
+    <button role="tab" id="tab-bilan" aria-selected="false" data-tab="bilan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      Bilan
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1489AE"/>
+      <stop offset="1" stop-color="#0A5A75"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <!-- bulle de parole -->
+  <path d="M116 150c0-26 21-47 47-47h186c26 0 47 21 47 47v126c0 26-21 47-47 47H222l-62 54c-7 6-18 1-18-8v-46c-15-5-26-19-26-37z" fill="#FFFFFF"/>
+  <!-- trois traits : la phrase qu'on répète -->
+  <rect x="158" y="156" width="196" height="22" rx="11" fill="#0C6E8E"/>
+  <rect x="158" y="200" width="140" height="22" rx="11" fill="#0C6E8E" opacity=".55"/>
+  <rect x="158" y="244" width="92" height="22" rx="11" fill="#0C6E8E" opacity=".3"/>
+  <!-- le tampon « jour » -->
+  <g transform="rotate(-8 372 372)">
+    <rect x="300" y="332" width="144" height="84" rx="18" fill="#F6B35A" stroke="#B5631A" stroke-width="10"/>
+    <text x="372" y="394" text-anchor="middle" font-family="Arial Narrow, Arial, Helvetica, sans-serif" font-weight="bold" font-size="60" fill="#7A3E0A">10'</text>
+  </g>
+</svg>
