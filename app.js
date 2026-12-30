@@ -12,7 +12,7 @@
 "use strict";
 
 /* ---------- Réglages généraux ---------- */
-const APP_VERSION = "2.5.0";
+const APP_VERSION = "2.6.0";
 const DEMO = /[?&#]demo\b/.test(location.search + location.hash);
 const LS_KEY = DEMO ? "mad2-demo" : "mad2";
 const LS_SESSION = DEMO ? "mad2-demo-session" : "mad2-session";
@@ -20,7 +20,7 @@ const SRS_INTERVALS = [0, 1, 3, 7, 14, 30];
 const THEMES = {
   1: "Les bases", 2: "Hôtel & resto", 3: "Se déplacer", 4: "Achats & soucis", 5: "Small talk",
   6: "Parler de soi", 7: "Raconter", 8: "Projets", 9: "Décrire", 10: "Donner son avis",
-  11: "Expliquer un problème", 12: "Téléphone", 13: "Sorties", 14: "Rencontres", 15: "Imprévus", 16: "Révisions"
+  11: "Expliquer un problème", 12: "Imprévus", 13: "Sorties", 14: "Rencontres", 15: "Téléphone", 16: "Révisions"
 };
 /* Une escale par semaine : le tampon du passeport et la couleur de la semaine. */
 const DESTS = [
@@ -85,28 +85,63 @@ function pickVoice() {
   return gb.find(v => /Daniel|Kate|Serena|Oliver|Arthur|Martha|Google UK English Female/i.test(v.name)) || gb[0]
     || list.find(v => /^en[-_](US|AU|IE)/i.test(v.lang)) || list[0];
 }
-function stopAll() { playTok++; playing = false; if (synth) { try { synth.cancel(); } catch (e) {} } document.querySelectorAll(".now").forEach(el => el.classList.remove("now")); updatePlayAllButtons(); }
-function speakOnce(text) {
-  return new Promise(resolve => {
-    if (!synth) return resolve(false);
-    let finished = false;
-    const end = ok => { if (finished) return; finished = true; clearTimeout(guard); resolve(ok); };
-    try {
-      synth.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      const v = pickVoice();
-      u.lang = v ? v.lang : "en-GB";
-      if (v) u.voice = v;
-      u.rate = S.settings.slow ? 0.72 : 0.9;
-      u.onend = () => end(true);
-      u.onerror = () => end(false);
-      keepUtter = u;
-      setTimeout(() => { try { synth.speak(u); if (synth.paused) synth.resume(); } catch (e) { end(false); } }, 60);
-    } catch (e) { end(false); }
-    const guard = setTimeout(() => end(true), 1500 + text.split(/\s+/).length * (S.settings.slow ? 900 : 650));
-  });
+/* Lecture : d'abord le vrai fichier audio de la phrase (audio/<clé>.m4a), sinon la voix du téléphone.
+   Un seul élément <audio>, lancé directement dans le geste de l'utilisateur : c'est ce qu'exige l'iPhone. */
+const player = new Audio();
+player.preload = "auto";
+player.setAttribute("playsinline", "");
+let AUDIO_KEYS = new Set();
+function audioKey(text) { let h = 2166136261; const t = String(text).trim(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, "0"); }
+async function loadAudioIndex() { try { const r = await fetch("./audio/index.json?v=" + todayKey()); if (r.ok) AUDIO_KEYS = new Set(await r.json()); } catch (e) {} }
+let endWaiter = null;
+function stopAll() {
+  playTok++; playing = false;
+  try { player.pause(); } catch (e) {}
+  if (endWaiter) { endWaiter(false); endWaiter = null; }
+  if (synth) { try { if (synth.speaking || synth.pending) synth.cancel(); } catch (e) {} }
+  document.querySelectorAll(".now").forEach(el => el.classList.remove("now"));
+  updatePlayAllButtons();
 }
-function speak(text, delay = 0) { stopAll(); if (delay) setTimeout(() => speakOnce(text), delay); else speakOnce(text); }
+function speakOnce(text) {
+  const key = audioKey(text);
+  if (AUDIO_KEYS.has(key)) {
+    return new Promise(resolve => {
+      let done = false;
+      const end = ok => { if (done) return; done = true; player.onended = player.onerror = null; endWaiter = null; resolve(ok); };
+      endWaiter = end;
+      player.onended = () => end(true);
+      player.onerror = () => { end(false); synthSpeak(text); };
+      player.src = "./audio/" + key + ".m4a";
+      player.playbackRate = S.settings.slow ? 0.75 : 1;
+      try { player.preservesPitch = true; player.webkitPreservesPitch = true; } catch (e) {}
+      const pr = player.play();
+      if (pr && pr.catch) pr.catch(err => { if (err && err.name === "AbortError") return; end(false); synthSpeak(text); });
+    });
+  }
+  return new Promise(resolve => { if (!synthSpeak(text, resolve)) resolve(false); });
+}
+/* Voix du téléphone en secours (synchrone : pas de délai, sinon l'iPhone refuse). */
+function synthSpeak(text, resolve) {
+  if (!synth) return false;
+  try {
+    if (synth.speaking || synth.pending) synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = pickVoice();
+    u.lang = v ? v.lang : "en-GB";
+    if (v) u.voice = v;
+    u.rate = S.settings.slow ? 0.72 : 0.9;
+    let done = false;
+    const end = ok => { if (done) return; done = true; clearTimeout(guard); if (resolve) resolve(ok); };
+    u.onend = () => end(true); u.onerror = () => end(false);
+    keepUtter = u;
+    synth.speak(u);
+    if (synth.paused) synth.resume();
+    const guard = setTimeout(() => end(true), 1500 + text.split(/\s+/).length * (S.settings.slow ? 900 : 650));
+    return true;
+  } catch (e) { return false; }
+}
+/* delay : on garde le paramètre pour compatibilité, mais on lance toujours tout de suite (dans le geste). */
+function speak(text) { stopAll(); speakOnce(text); }
 async function playAll(items, repeats = 2) {
   stopAll();
   const tok = playTok;
@@ -247,9 +282,10 @@ function levelInfo(xp) {
 
 /* Révision espacée (système de boîtes) */
 function srsGet(key) { return S.srs[key] || { b: 0, due: todayKey() }; }
-function srsKnow(key) { const c = srsGet(key); const b = Math.min(SRS_INTERVALS.length - 1, (c.b || 0) + 1); S.srs[key] = { b, due: addDays(todayKey(), SRS_INTERVALS[b]) }; }
-function srsAgain(key) { S.srs[key] = { b: 1, due: addDays(todayKey(), 1) }; }
-function srsMiss(key) { const c = srsGet(key); const b = Math.max(1, (c.b || 1) - 1); S.srs[key] = { b, due: addDays(todayKey(), 1) }; }
+function srsKnow(key) { const c = srsGet(key); const b = Math.min(SRS_INTERVALS.length - 1, (c.b || 0) + 1); S.srs[key] = { b, due: addDays(todayKey(), SRS_INTERVALS[b]), l: c.l || 0 }; }
+const isFragile = key => { const c = S.srs[key]; return !!c && (c.l || 0) > 0 && c.b <= 2; };
+function srsAgain(key) { const c = srsGet(key); S.srs[key] = { b: 1, due: addDays(todayKey(), 1), l: (c.l || 0) + 1 }; }
+function srsMiss(key) { const c = srsGet(key); const b = Math.max(1, (c.b || 1) - 1); S.srs[key] = { b, due: addDays(todayKey(), 1), l: (c.l || 0) + 1 }; }
 function srsLearn(key) { if (!S.srs[key]) S.srs[key] = { b: 1, due: addDays(todayKey(), 1) }; }
 function dueList(day) {
   const t = todayKey();
@@ -485,6 +521,7 @@ function renderToday() {
     <div class="ticket-cut"></div>
     <div class="ticket-bottom">
       <div class="bar" aria-hidden="true">${bars}</div>
+      ${goalHtml()}
       <div class="bar-lbl"><span>${learnedCount()} ${plural(learnedCount(), "phrase apprise", "phrases apprises")}</span><span>${(() => { const left = 7 - dayInWeek + (s.finished ? 0 : 1); return left <= 0 ? `Tampon ${flag} obtenu !` : `${left} ${plural(left, "jour", "jours")} avant le tampon ${flag}`; })()}</span></div>
     </div>
   </section>`;
@@ -508,6 +545,13 @@ function daysUntilStart() {
   if (DEMO || !META.startDate) return 0;
   return Math.round((new Date(META.startDate + "T12:00:00") - new Date(todayKey() + "T12:00:00")) / 86400000);
 }
+/* Objectif voyage (meta.goal) : un compte à rebours motivant. */
+function goalHtml() {
+  const g = META.goal; if (!g || !g.date) return "";
+  const n = Math.round((new Date(g.date + "T12:00:00") - new Date(todayKey() + "T12:00:00")) / 86400000);
+  if (n < 0) return "";
+  return `<div class="goal">${esc(g.flag || "✈️")} <b>${esc(g.label || "Voyage")}</b> ${n === 0 ? "c'est aujourd'hui, enjoy!" : `dans ${n} ${plural(n, "jour", "jours")}`}${g.note && n > 0 ? ` · ${esc(g.note)}` : ""}</div>`;
+}
 function renderWelcome() {
   const wait = daysUntilStart();
   setHue(1);
@@ -521,6 +565,7 @@ function renderWelcome() {
       <div class="eyebrow">Départ ${esc(dateTxt)}</div>
       <h2>Encore ${wait} ${plural(wait, "jour", "jours")} avant le décollage</h2>
       ${intro}
+      ${goalHtml()}
       <div class="mission"><div class="lbl">Avant-goût · jour 1 · ${esc(city)}</div><div>Les 5 phrases joker que tu apprendras en premier :</div>
         ${l ? l.p.map(p => `<div class="en" style="font-size:17px">${esc(p[0])}</div>`).join("") : ""}</div>
       <div class="actions" style="justify-content:center"><button class="btn" data-playall="teaser">${SVG_PLAY} Écouter l'avant-goût</button></div>
@@ -533,6 +578,7 @@ function renderWelcome() {
     <div class="eyebrow">Bienvenue à bord</div>
     <h2>C'est le grand départ !</h2>
     ${intro}
+    ${goalHtml()}
     <div class="actions" style="justify-content:center"><button class="btn primary" data-start="1">Commencer le jour 1 ✈️</button></div>
     <p class="note">Première escale : ${esc(city)} ${flag}</p>
   </section>`;
@@ -583,7 +629,7 @@ function renderReview() {
     ${s.review.map((p, i) => {
       const a = s.revAns[i]; const box = srsGet(p.key).b;
       return `<div class="rev${a === "good" ? " good" : a === "again" ? " again" : s.revShown[i] ? " open" : ""}">
-        <div class="q">${esc(p.fr)}<small>Jour ${p.day}${box >= 4 ? " · bien connue" : box <= 1 ? " · fragile" : ""}</small></div>
+        <div class="q">${esc(p.fr)}<small>Jour ${p.day}${box >= 4 ? " · bien connue" : isFragile(p.key) ? " · fragile" : ""}</small></div>
         ${s.revShown[i] ? `<div class="ans">${playBtn(p.en)}<div><div class="en">${esc(p.en)}</div><div class="pron">[${esc(p.pr)}]</div></div></div>
           ${a ? "" : `<div class="choice"><button class="btn good" data-rev="${i}" data-val="good">Je savais 👍</button><button class="btn again" data-rev="${i}" data-val="again">À revoir</button></div>`}`
         : `<div class="actions"><button class="btn" data-show="${i}">Voir la réponse</button></div>`}
@@ -736,7 +782,7 @@ function renderBilan() {
   const st = streak(S.done);
   const doneDays = Object.keys(S.done).length;
   const L = levelInfo(S.xp);
-  const weak = learnedPhrases().filter(p => srsGet(p.key).b <= 1 && S.srs[p.key]).slice(0, 8);
+  const weak = learnedPhrases().filter(p => isFragile(p.key)).slice(0, 8);
   const t = todayKey(); const dow = (new Date(t + "T12:00:00").getDay() + 6) % 7;
   const end = addDays(t, 6 - dow); const start = addDays(end, -16 * 7 + 1);
   const cells = [];
@@ -776,9 +822,8 @@ function renderBilan() {
   <section class="card">
     <div class="eyebrow">Son et voix</div>
     <div class="switch"><span>Effets sonores (bonnes réponses, niveaux)</span><button data-sound aria-pressed="${!!S.settings.sound}" aria-label="Effets sonores"></button></div>
-    ${synth ? (vlist.length ? `<div class="field"><label for="voice-sel">Voix anglaise</label><select id="voice-sel">${vlist.map(o => `<option value="${esc(o.voiceURI)}" ${cur && o.voiceURI === cur.voiceURI ? "selected" : ""}>${esc(o.name)} (${esc(o.lang)})</option>`).join("")}</select></div>`
-      : `<p class="note">Aucune voix anglaise trouvée pour le moment. Sur iPhone : Réglages → Accessibilité → Contenu énoncé → Voix → Anglais, puis télécharge une voix (Daniel ou Kate, en anglais britannique).</p>`)
-      : `<p class="note">Ce navigateur ne sait pas lire à voix haute. Ouvre la page dans Safari.</p>`}
+    <p class="note">Les phrases sont lues par une voix anglaise enregistrée (accent britannique), même téléphone en mode silencieux. Monte simplement le volume.</p>
+    ${synth && vlist.length ? `<details><summary class="note">Voix de secours (si une phrase n'a pas d'enregistrement)</summary><div class="field"><label for="voice-sel">Voix du téléphone</label><select id="voice-sel">${vlist.map(o => `<option value="${esc(o.voiceURI)}" ${cur && o.voiceURI === cur.voiceURI ? "selected" : ""}>${esc(o.name)} (${esc(o.lang)})</option>`).join("")}</select></div></details>` : ""}
     <div class="actions"><button class="btn" data-say="Hello! Nice to meet you. How are you today?">${SVG_PLAY} Tester la voix</button>${speedToggle()}</div>
   </section>
   <section class="card">
@@ -979,7 +1024,7 @@ function registerSW() {
     document.body.prepend(b);
   }
   loadState();
-  const ok = await loadLessons();
+  const [ok] = await Promise.all([loadLessons(), loadAudioIndex()]);
   if (!ok) { $("#view-today").innerHTML = `<section class="card"><h2>Pas de connexion</h2><p class="lead">Les leçons n'ont pas pu être chargées. Connecte-toi une première fois, ensuite l'app marche aussi hors ligne.</p></section>`; return; }
   // Remise à zéro demandée depuis le dépôt (meta.resetId) : on repart de rien, une seule fois.
   if (!DEMO && META.resetId && S.resetId !== META.resetId) { S = freshState(); S.resetId = META.resetId; save(); try { localStorage.removeItem(LS_SESSION); } catch (e) {} }

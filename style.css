@@ -442,3 +442,6 @@ body::before { background: hsl(var(--hue) 80% 38%); }
 .demo-band { position: relative; z-index: 11; background: #1B2433; color: #FFE9B8; text-align: center; font-size: 13px; font-weight: 700; padding: 8px 16px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
 .demo-band button, .demo-band a { color: #FFFFFF; text-decoration: underline; font-weight: 800; }
 .welcome a.btn { text-decoration: none; }
+.goal { padding: 8px 12px; border-radius: 12px; background: var(--gold-soft); color: var(--fg); font-size: 14px; font-weight: 700; }
+.goal b { color: var(--stamp); }
+.welcome .goal { background: rgba(255,255,255,.95); color: #1B2433; text-align: center; }

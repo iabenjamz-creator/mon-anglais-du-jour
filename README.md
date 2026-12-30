@@ -92,7 +92,7 @@ Au-delà, de nouvelles leçons sont ajoutées automatiquement par une tâche pro
 
 - Une page HTML, un fichier CSS, un fichier JavaScript. Pas de framework, pas de compilation, pas de serveur.
 - La progression est enregistrée dans le navigateur du téléphone (`localStorage`). Le code de sauvegarde de l'onglet Bilan permet de la copier ailleurs.
-- La voix vient de l'API `speechSynthesis` du navigateur (gratuite, hors ligne).
+- La voix : chaque phrase anglaise a son fichier audio dans `audio/` (voix britannique Piper, générée hors ligne par `tools/make_audio.py`, qui écrit aussi `audio/index.json`). Ça marche même iPhone en mode silencieux. La voix du navigateur sert seulement de secours.
 - `sw.js` est un service worker : l'app et les leçons sont gardées en cache pour marcher sans réseau.
 - GitHub Pages publie le dépôt tel quel à chaque modification (`.github/workflows/pages.yml`).
 

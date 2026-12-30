@@ -69,7 +69,9 @@ C'est une transcription pour un Français qui lit à voix haute, pas de l'API. L
 - « s » final sonore → **z** : `iz`, `BÈGZ`, `TÎZ`. « -tion » → **cheun** : `rè-zeur-VÉÏ-cheun`.
 Exemples à imiter : `coud you ri-PÎT, plîz` · `aïm hir on HO-li-dèï` · `ouère iz zeu STÉÏ-cheun` · `aï hèv eu rè-zeur-VÉÏ-cheun` · `its eu BIOU-ti-foul DÉÏ` · `dou you hèv ziss in eu BI-gueur SAÏZ` · `kèn aï PÉÏ baï CARD` · `zeu CAR ouônt START` · `haou LONG deuz it TÉÏK` · `aïd laïk tou RÈNT eu CAR` · `ouots zeu OUÈ-zeur laïk tou-MO-rô` · `coud you côl eu TAX-i, plîz`.
 
-## Plan par semaine (thème) et grammaire imposée par jour
+## Plan par semaine
+(Note : dans data/lessons.json, les semaines 12 « Téléphone » et 15 « Imprévus » ont été inversées pour préparer le week-end à Londres du 2 avril 2027 : les jours 78-84 sont les imprévus, les jours 99-105 le téléphone.)
+ (thème) et grammaire imposée par jour
 Semaine 5 (jours 29-35) · Small talk — 29, 30, 31 existent déjà (ça va / météo / ce qu'on aime).
 - 32 : « What about you? / Me too / Me neither » (relancer et rebondir)
 - 33 : « very / a bit / really » (nuancer : très, un peu, vraiment)

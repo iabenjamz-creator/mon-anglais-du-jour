@@ -4,7 +4,7 @@
    - Les polices Google : cache en arrière-plan.
    Le numéro de version change à chaque mise à jour de l'app. */
 
-const VERSION = "v2.5.0";
+const VERSION = "v2.6.0";
 const SHELL = `mad-shell-${VERSION}`;
 const DATA = "mad-data";
 const FONTS = "mad-fonts";
@@ -23,9 +23,11 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
+  // Les fichiers audio : laissés au navigateur (Safari les lit par morceaux, un cache les casserait).
+  if (url.origin === location.origin && url.pathname.includes("/audio/") && url.pathname.endsWith(".m4a")) return;
   // Les leçons : réseau d'abord (toujours la version du jour), cache sinon.
-  if (url.origin === location.origin && url.pathname.endsWith("/data/lessons.json")) {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(DATA).then(c => c.put("lessons", copy)); return r; }).catch(() => caches.open(DATA).then(c => c.match("lessons")).then(r => r || new Response("{}", { headers: { "Content-Type": "application/json" } }))));
+  if (url.origin === location.origin && (url.pathname.endsWith("/data/lessons.json") || url.pathname.endsWith("/audio/index.json"))) {
+    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(DATA).then(c => c.put(url.pathname, copy)); return r; }).catch(() => caches.open(DATA).then(c => c.match(url.pathname)).then(r => r || new Response("{}", { headers: { "Content-Type": "application/json" } }))));
     return;
   }
   // Les polices : ce qu'on a en cache, et on rafraîchit derrière.
