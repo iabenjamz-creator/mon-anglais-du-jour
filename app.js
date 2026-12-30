@@ -12,9 +12,10 @@
 "use strict";
 
 /* ---------- Réglages généraux ---------- */
-const APP_VERSION = "2.4.0";
-const LS_KEY = "mad2";
-const LS_SESSION = "mad2-session";
+const APP_VERSION = "2.5.0";
+const DEMO = /[?&#]demo\b/.test(location.search + location.hash);
+const LS_KEY = DEMO ? "mad2-demo" : "mad2";
+const LS_SESSION = DEMO ? "mad2-demo-session" : "mad2-session";
 const SRS_INTERVALS = [0, 1, 3, 7, 14, 30];
 const THEMES = {
   1: "Les bases", 2: "Hôtel & resto", 3: "Se déplacer", 4: "Achats & soucis", 5: "Small talk",
@@ -504,7 +505,7 @@ function renderToday() {
 
 /* Avant la date de départ : un compte à rebours et un avant-goût à écouter. */
 function daysUntilStart() {
-  if (!META.startDate) return 0;
+  if (DEMO || !META.startDate) return 0;
   return Math.round((new Date(META.startDate + "T12:00:00") - new Date(todayKey() + "T12:00:00")) / 86400000);
 }
 function renderWelcome() {
@@ -523,7 +524,8 @@ function renderWelcome() {
       <div class="mission"><div class="lbl">Avant-goût · jour 1 · ${esc(city)}</div><div>Les 5 phrases joker que tu apprendras en premier :</div>
         ${l ? l.p.map(p => `<div class="en" style="font-size:17px">${esc(p[0])}</div>`).join("") : ""}</div>
       <div class="actions" style="justify-content:center"><button class="btn" data-playall="teaser">${SVG_PLAY} Écouter l'avant-goût</button></div>
-      <p class="note">Le ${esc(dateTxt)}, ouvre l'app : la première leçon t'attendra ici.</p>
+      <div class="actions" style="justify-content:center"><a class="btn primary" href="./?demo">Essayer en mode démo</a></div>
+      <p class="note">Le ${esc(dateTxt)}, ouvre l'app : la première leçon t'attendra ici. Le mode démo ne touche pas à ta progression.</p>
     </section>`;
   }
   return `<section class="card welcome c-accent">
@@ -892,6 +894,7 @@ document.addEventListener("pointerdown", e => { lastPoint = { x: e.clientX, y: e
 document.addEventListener("click", async e => {
   const b = e.target.closest("button, a"); if (!b) return;
   const s = session;
+  if (b.hasAttribute("data-demo-reset")) { try { localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_SESSION); } catch (x) {} location.reload(); return; }
   if (b.hasAttribute("data-celeb-close")) { nextCeleb(); return; }
   if (b.dataset.tab) { location.hash = "#" + b.dataset.tab; showTab(b.dataset.tab); return; }
   if (b.dataset.say !== undefined) { speak(b.dataset.say); return; }
@@ -969,11 +972,17 @@ function registerSW() {
 
 /* ---------- Démarrage ---------- */
 (async function boot() {
+  if (DEMO) {
+    const b = document.createElement("div");
+    b.className = "demo-band";
+    b.innerHTML = `Mode démo · rien n'est enregistré dans ta vraie progression · <button data-demo-reset>Recommencer</button> · <a href="./">Quitter</a>`;
+    document.body.prepend(b);
+  }
   loadState();
   const ok = await loadLessons();
   if (!ok) { $("#view-today").innerHTML = `<section class="card"><h2>Pas de connexion</h2><p class="lead">Les leçons n'ont pas pu être chargées. Connecte-toi une première fois, ensuite l'app marche aussi hors ligne.</p></section>`; return; }
   // Remise à zéro demandée depuis le dépôt (meta.resetId) : on repart de rien, une seule fois.
-  if (META.resetId && S.resetId !== META.resetId) { S = freshState(); S.resetId = META.resetId; save(); try { localStorage.removeItem(LS_SESSION); } catch (e) {} }
+  if (!DEMO && META.resetId && S.resetId !== META.resetId) { S = freshState(); S.resetId = META.resetId; save(); try { localStorage.removeItem(LS_SESSION); } catch (e) {} }
   // Avant la date de départ, pas de leçon.
   if (daysUntilStart() > 0) S.day = 0;
   if (S.day > 0 && S.day > maxDay() + 1) S.day = maxDay() + 1;
