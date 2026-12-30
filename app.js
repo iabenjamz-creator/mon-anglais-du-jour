@@ -1007,7 +1007,7 @@ function registerSW() {
   navigator.serviceWorker.register("./sw.js").then(reg => {
     reg.addEventListener("updatefound", () => {
       const nw = reg.installing; if (!nw) return;
-      nw.addEventListener("statechange", () => { if (nw.state === "installed" && navigator.serviceWorker.controller) toast("Une nouvelle version est prête.", { label: "Recharger", fn: () => { nw.postMessage({ type: "SKIP_WAITING" }); } }); });
+      nw.addEventListener("statechange", () => { if (nw.state === "installed" && navigator.serviceWorker.controller) { toast("Mise à jour de l'app…"); nw.postMessage({ type: "SKIP_WAITING" }); } });
     });
     try { reg.update(); } catch (e) {}
   }).catch(() => {});
